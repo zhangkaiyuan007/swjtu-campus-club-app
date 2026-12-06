@@ -2,12 +2,18 @@
 {% block title %}{{ ui.notiTitle }} · swjtu.club{% endblock %}
 
 {% block main %}
-<div class="toolbar-row">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px">
   <h1 class="section-heading" style="margin:0">{{ ui.notiTitle }}</h1>
-  <form method="post" action="/notifications/read-all">
-    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
-    <button type="submit" class="btn-outline">{{ ui.markAllRead }}</button>
-  </form>
+  <div style="display:flex;gap:8px">
+    <form method="post" action="/notifications/read-all" style="display:inline">
+      <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+      <button type="submit" class="btn-outline">{{ ui.markAllRead }}</button>
+    </form>
+    <form method="post" action="/logout" style="display:inline">
+      <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+      <button type="submit" class="btn-outline">{{ ui.signOutBtn }}</button>
+    </form>
+  </div>
 </div>
 
 {% if notifications is empty %}

@@ -604,17 +604,19 @@
         });
       });
 
-      // Focus camera smoothly if a landmark is selected
+      // Focus camera smoothly if a landmark is selected (widen overview on narrow mobile screens)
+      const defaultDist = (containerEl.clientWidth || 800) < 440 ? 104 : 88;
       if (selectedId !== "all" && heroGroups.has(selectedId)) {
         const grp = heroGroups.get(selectedId);
         camState.goalTargetX = grp.position.x;
         camState.goalTargetZ = grp.position.z + 2;
-        camState.goalDist = 50;
+        camState.goalDist = 54;
         camState.goalPitch = 0.72;
       } else {
-        camState.goalTargetX = 4;
+        camState.goalTargetX = 6;
         camState.goalTargetZ = 2;
-        camState.goalDist = 88;
+        camState.goalDist = defaultDist;
+        camState.dist = defaultDist;
         camState.goalPitch = 0.84;
       }
 
@@ -724,8 +726,8 @@
       x3: { fn: buildX3LeedsModel, u: 52.8, v: 44.0, pinY: 10.6 },
       saucer: { fn: buildFlyingSaucerGymModel, u: 42.8, v: 67.5, pinY: 5.0 },
       innovation: { fn: buildInnovationModel, u: 30.2, v: 69.5, pinY: 4.5 },
-      locomotive: { fn: buildLocomotiveParkModel, u: 85.8, v: 26.8, pinY: 4.2 },
-      gate: { fn: buildSouthGateModel, u: 93.2, v: 30.8, pinY: 5.8 }
+      locomotive: { fn: buildLocomotiveParkModel, u: 85.8, v: 26.8, pinY: 3.6 },
+      gate: { fn: buildSouthGateModel, u: 93.2, v: 30.8, pinY: 7.4 }
     };
 
     heroGroups.clear();
@@ -885,6 +887,8 @@
     const width = containerEl ? containerEl.clientWidth : 0;
     const height = containerEl ? containerEl.clientHeight : 0;
 
+    // Project & de-overlap screen-space pins so zero labels ever collide on narrow mobile screens
+    const projectedPins = [];
     heroGroups.forEach((grp, id) => {
       const isSel = selectedId === id;
       const isHov = hoveredId === id;
@@ -905,16 +909,44 @@
           );
           v.project(camera);
           if (v.z < 1) {
-            const sx = (v.x * 0.5 + 0.5) * width;
-            const sy = (-v.y * 0.5 + 0.5) * height;
-            pinEl.style.transform = `translate(-50%, -100%) translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
-            pinEl.style.display = "inline-flex";
-            pinEl.classList.toggle("hovered", isHov);
+            const rawX = (v.x * 0.5 + 0.5) * width;
+            const rawY = (-v.y * 0.5 + 0.5) * height;
+            const padX = width < 420 ? 44 : 48;
+            const sx = Math.max(padX, Math.min(width - padX, rawX));
+            const sy = Math.max(26, Math.min(height - 8, rawY));
+            projectedPins.push({ pinEl, sx, sy, isHov });
           } else {
             pinEl.style.display = "none";
           }
         }
       }
+    });
+
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 0; i < projectedPins.length; i++) {
+        for (let j = i + 1; j < projectedPins.length; j++) {
+          const a = projectedPins[i];
+          const b = projectedPins[j];
+          const minDx = width < 420 ? 78 : 88;
+          const minDy = 25;
+          if (Math.abs(a.sx - b.sx) < minDx && Math.abs(a.sy - b.sy) < minDy) {
+            const push = (minDy - Math.abs(a.sy - b.sy)) * 0.55 + 1;
+            if (a.sy <= b.sy) {
+              a.sy = Math.max(24, a.sy - push);
+              b.sy = Math.min(height - 6, b.sy + push);
+            } else {
+              b.sy = Math.max(24, b.sy - push);
+              a.sy = Math.min(height - 6, a.sy + push);
+            }
+          }
+        }
+      }
+    }
+
+    projectedPins.forEach(({ pinEl, sx, sy, isHov }) => {
+      pinEl.style.transform = `translate(-50%, -100%) translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+      pinEl.style.display = "inline-flex";
+      pinEl.classList.toggle("hovered", isHov);
     });
 
     renderer.render(scene, camera);

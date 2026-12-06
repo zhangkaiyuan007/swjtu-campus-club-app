@@ -73,7 +73,7 @@
               <div class="luma-card-time">
                 <span>{{ item.startHhMm }}</span>
                 {% if item.myStatus == 'REGISTERED' %}
-                  <span class="micro-tag going">{{ icon("check") }} {{ ui.goingBadge }}</span>
+                  <span class="micro-tag going">{{ ui.goingBadge }}</span>
                 {% elseif item.myStatus == 'WAITLISTED' %}
                   <span class="micro-tag waitlist">{{ ui.waitlistBadge }}{{ item.myWaitlistPos }}</span>
                 {% elseif item.derivedStatus == 'CANCELLED' %}
@@ -100,8 +100,7 @@
                 <span class="host-dot" style="background:{{ item.clubColor }}">{{ item.clubCode2 }}</span>
                 <span>{{ item.clubName }}</span>
               </div>
-              <div class="luma-meta-line">
-                {{ icon("mapPin") }}
+              <div class="luma-meta-line venue-line">
                 <span>{{ item.location }}</span>
               </div>
             </div>
@@ -157,7 +156,7 @@
 
 {% block scripts %}
 <script src="/assets/vendor/three.min.js"></script>
-<script src="/js/campus3d.js"></script>
+<script src="/js/campus3d.js?v=5"></script>
 <script>
 (function() {
   var mountEl = document.getElementById("map3d-mount");

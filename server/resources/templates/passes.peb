@@ -39,36 +39,38 @@
       {% endif %}
 
       {% if p.status == 'REGISTERED' %}
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-        <div style="display:flex;align-items:center;gap:4px">
-          <span style="color:var(--ink-secondary);margin-right:4px">{{ icon("clock") }}</span>
-          <form method="post" action="/passes/{{ p.regId }}/reminders" style="display:inline">
-            <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
-            <input type="hidden" name="toggleOffset" value="1d" />
-            <button type="submit" class="seg-pill {{ p.has1d ? 'active' : '' }}" style="min-height:28px;font-size:11.5px;padding:0 8px">1d</button>
-          </form>
-          <form method="post" action="/passes/{{ p.regId }}/reminders" style="display:inline">
-            <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
-            <input type="hidden" name="toggleOffset" value="3h" />
-            <button type="submit" class="seg-pill {{ p.has3h ? 'active' : '' }}" style="min-height:28px;font-size:11.5px;padding:0 8px">3h</button>
-          </form>
-          <form method="post" action="/passes/{{ p.regId }}/reminders" style="display:inline">
-            <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
-            <input type="hidden" name="toggleOffset" value="1h" />
-            <button type="submit" class="seg-pill {{ p.has1h ? 'active' : '' }}" style="min-height:28px;font-size:11.5px;padding:0 8px">1h</button>
-          </form>
-          <form method="post" action="/passes/{{ p.regId }}/reminders" style="display:inline">
-            <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
-            <input type="hidden" name="toggleOffset" value="30m" />
-            <button type="submit" class="seg-pill {{ p.has30m ? 'active' : '' }}" style="min-height:28px;font-size:11.5px;padding:0 8px">30m</button>
-          </form>
+      <div class="pass-controls">
+        <div class="pass-reminders">
+          <span class="pass-rem-label">{{ lang == 'zh' ? '提醒' : 'Remind' }}</span>
+          <div style="display:inline-flex;gap:4px">
+            <form method="post" action="/passes/{{ p.regId }}/reminders" style="display:inline">
+              <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+              <input type="hidden" name="toggleOffset" value="1d" />
+              <button type="submit" class="seg-pill {{ p.has1d ? 'active' : '' }}" style="min-height:28px;font-size:12px;padding:0 9px">1d</button>
+            </form>
+            <form method="post" action="/passes/{{ p.regId }}/reminders" style="display:inline">
+              <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+              <input type="hidden" name="toggleOffset" value="3h" />
+              <button type="submit" class="seg-pill {{ p.has3h ? 'active' : '' }}" style="min-height:28px;font-size:12px;padding:0 9px">3h</button>
+            </form>
+            <form method="post" action="/passes/{{ p.regId }}/reminders" style="display:inline">
+              <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+              <input type="hidden" name="toggleOffset" value="1h" />
+              <button type="submit" class="seg-pill {{ p.has1h ? 'active' : '' }}" style="min-height:28px;font-size:12px;padding:0 9px">1h</button>
+            </form>
+            <form method="post" action="/passes/{{ p.regId }}/reminders" style="display:inline">
+              <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+              <input type="hidden" name="toggleOffset" value="30m" />
+              <button type="submit" class="seg-pill {{ p.has30m ? 'active' : '' }}" style="min-height:28px;font-size:12px;padding:0 9px">30m</button>
+            </form>
+          </div>
         </div>
 
-        <div style="display:flex;gap:6px">
-          <a href="/passes/{{ p.regId }}/calendar.ics" class="btn-outline">{{ icon("calendar") }} <span>{{ ui.addCalendar }}</span></a>
-          <form method="post" action="/passes/{{ p.regId }}/cancel" style="display:inline">
+        <div class="pass-actions">
+          <a href="/passes/{{ p.regId }}/calendar.ics" class="btn-outline" style="justify-content:center">{{ ui.addCalendar }}</a>
+          <form method="post" action="/passes/{{ p.regId }}/cancel" style="display:contents">
             <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
-            <button type="submit" class="btn-outline" style="color:var(--red-ink)">{{ ui.cancelReg }}</button>
+            <button type="submit" class="btn-outline" style="color:var(--red-ink);justify-content:center">{{ ui.cancelReg }}</button>
           </form>
         </div>
       </div>

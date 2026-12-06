@@ -4,7 +4,7 @@
 {% block main %}
 <h1 class="section-heading">{{ ui.navManage }}</h1>
 
-<div class="luma-layout" style="grid-template-columns:1.38fr 1fr">
+<div class="luma-layout manage-grid">
   <div>
     {% for a in managedActivities %}
     <article class="panel-card">

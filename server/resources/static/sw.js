@@ -1,7 +1,7 @@
-const CACHE_NAME = "swjtu-club-shell-v1";
+const CACHE_NAME = "swjtu-club-shell-v5";
 const STATIC_SHELL = [
-  "/css/app.css",
-  "/js/campus3d.js",
+  "/css/app.css?v=5",
+  "/js/campus3d.js?v=5",
   "/assets/vendor/three.min.js",
   "/assets/icons/icon-192.png"
 ];

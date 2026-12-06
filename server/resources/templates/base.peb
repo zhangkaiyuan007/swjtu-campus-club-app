@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" href="/assets/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <title>{% block title %}swjtu.club{% endblock %}</title>
-  <link rel="stylesheet" href="/css/app.css" />
+  <link rel="stylesheet" href="/css/app.css?v=5" />
   {% block headExtra %}{% endblock %}
 </head>
 <body>
@@ -58,13 +58,14 @@
 
         <form method="post" action="/locale" style="display:inline">
           <input type="hidden" name="returnTo" value="{{ currentUri }}" />
-          <button type="submit" class="util-btn">
-            {{ icon("globe") }} <span>{{ lang == 'zh' ? 'EN' : '中文' }}</span>
+          <button type="submit" class="util-btn util-ghost-mob">
+            <span class="hide-mob">{{ icon("globe") }}</span>
+            <span>{{ lang == 'zh' ? 'EN' : '中文' }}</span>
           </button>
         </form>
 
         {% if currentUser is defined %}
-        <a href="/notifications" class="util-btn" aria-label="{{ ui.notiTitle }}">
+        <a href="/notifications" class="util-btn util-ghost-mob noti-btn" aria-label="{{ ui.notiTitle }}">
           {{ icon("bell") }}
           {% if unreadNotis > 0 %}<span class="nav-badge alert">{{ unreadNotis }}</span>{% endif %}
         </a>
@@ -85,11 +86,11 @@
         {% else %}
         <span class="role-pill">
           <span class="avatar-dot">{{ currentUser.initials }}</span>
-          <span style="font-size:12.5px;font-weight:550;padding-right:4px">{{ lang == 'zh' ? currentUser.nameZh : currentUser.nameEn }}</span>
+          <span class="hide-mob" style="font-size:12.5px;font-weight:550;padding-right:4px">{{ lang == 'zh' ? currentUser.nameZh : currentUser.nameEn }}</span>
         </span>
         {% endif %}
 
-        <form method="post" action="/logout" style="display:inline">
+        <form method="post" action="/logout" class="hide-mob" style="display:inline">
           <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
           <button type="submit" class="util-btn">{{ ui.signOutBtn }}</button>
         </form>
