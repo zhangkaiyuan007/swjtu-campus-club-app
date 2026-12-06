@@ -55,6 +55,7 @@ To match Spec S18 while using COMP2850's Ktor stack, the app ships as an install
 
 ## Project Deliverables
 
+- Live 1080p walkthrough video: `docs/swjtu-club-demo.mp4`
 - Consolidated 36-item backlog workbook: `docs/Project-Backlog-Campus-Club-App-v2.xlsx`
 - Architecture and ADR documentation: `docs/wiki/Architecture-and-ADRs.md`
 - Four-member vertical slice plan: `docs/wiki/Team-4-Member-Slices.md`
