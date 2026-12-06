@@ -1,0 +1,10 @@
+{% extends "base.peb" %}
+{% block title %}{{ code }} · swjtu.club{% endblock %}
+
+{% block main %}
+<section class="login-shell" style="text-align:center">
+  <h1 class="mono" style="margin:0 0 8px;font-size:32px">{{ code }}</h1>
+  <p style="margin:0 0 18px;color:var(--ink-secondary)">{{ msg }}</p>
+  <a href="/" class="btn-outline" style="justify-content:center">{{ ui.navEvents }}</a>
+</section>
+{% endblock %}

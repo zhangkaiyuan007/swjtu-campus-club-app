@@ -1,0 +1,18 @@
+# Persistence Adapter Module (JetBrains Exposed 1.5.1 + H2 ACID + Atomic CSV Snapshot)
+
+product:
+  type: lib
+  platforms: [jvm]
+
+dependencies:
+  - ../domain
+  - $libs.coroutines.core
+  - $libs.exposed.core
+  - $libs.exposed.dao
+  - $libs.exposed.jdbc
+  - $libs.h2
+
+test-dependencies:
+  - $libs.kotest.assertions.core
+  - $libs.kotest.framework
+  - $libs.kotest.runner: runtime-only

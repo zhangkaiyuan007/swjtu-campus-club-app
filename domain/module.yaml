@@ -1,0 +1,13 @@
+# Pure Domain & Application Use-Case Module (Zero Web / Zero SQL Dependencies)
+
+product:
+  type: lib
+  platforms: [jvm]
+
+dependencies:
+  - $libs.coroutines.core
+
+test-dependencies:
+  - $libs.kotest.assertions.core
+  - $libs.kotest.framework
+  - $libs.kotest.runner: runtime-only

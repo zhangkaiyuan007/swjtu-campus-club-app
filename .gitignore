@@ -1,0 +1,6 @@
+build/
+.amper/
+data/
+*.iml
+.idea/
+.DS_Store

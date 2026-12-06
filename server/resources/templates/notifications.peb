@@ -1,0 +1,31 @@
+{% extends "base.peb" %}
+{% block title %}{{ ui.notiTitle }} · swjtu.club{% endblock %}
+
+{% block main %}
+<div class="toolbar-row">
+  <h1 class="section-heading" style="margin:0">{{ ui.notiTitle }}</h1>
+  <form method="post" action="/notifications/read-all">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+    <button type="submit" class="btn-outline">{{ ui.markAllRead }}</button>
+  </form>
+</div>
+
+{% if notifications is empty %}
+<div class="panel-card" style="color:var(--ink-secondary)">—</div>
+{% else %}
+  {% for n in notifications %}
+  <article class="panel-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+    <div>
+      <div style="font-weight:{{ n.unread ? '650' : '500' }};font-size:14.5px">{{ n.title }}</div>
+      <div style="font-size:13px;color:var(--ink-secondary);margin-top:3px">{{ n.body }}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+      <span class="mono" style="font-size:12px;color:var(--ink-tertiary)">{{ n.timeShort }}</span>
+      {% if n.activityId is not empty %}
+      <a href="/activities/{{ n.activityId }}" class="btn-outline">{{ icon("arrowUpRight") }}</a>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+{% endif %}
+{% endblock %}

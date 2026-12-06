@@ -1,0 +1,57 @@
+{% extends "base.peb" %}
+{% block title %}{{ ui.navReview }} · swjtu.club{% endblock %}
+
+{% block main %}
+<h1 class="section-heading">{{ ui.navReview }}</h1>
+
+<div class="review-split">
+  <div>
+    {% if reviewQueue is empty %}
+    <div class="panel-card" style="color:var(--ink-secondary)">—</div>
+    {% else %}
+      {% for q in reviewQueue %}
+      <a href="/review?selected={{ q.id }}" class="panel-card" style="display:block;border-color:{{ activeReview is defined and activeReview.id == q.id ? 'var(--ink)' : 'var(--hairline)' }}">
+        <div style="font-weight:650;font-size:14.5px">{{ q.title }}</div>
+        <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:3px">{{ q.clubName }} · {{ q.dateLabel }}</div>
+      </a>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <div>
+    {% if activeReview is defined %}
+    <article class="panel-card">
+      <div style="display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center;margin-bottom:16px">
+        <img src="{{ activeReview.coverPath }}" alt="{{ activeReview.title }}" style="width:120px;height:120px;border-radius:10px;object-fit:cover" />
+        <div>
+          <h2 style="margin:0 0 6px;font-size:20px;font-weight:650">{{ activeReview.title }}</h2>
+          <div style="font-size:13px;color:var(--ink-secondary)">{{ activeReview.clubName }}</div>
+          <div style="font-size:13px;color:var(--ink-secondary);margin-top:2px">
+            {{ activeReview.dateLabel }} {{ activeReview.startHhMm }}–{{ activeReview.endHhMm }} · {{ activeReview.location }} · {{ activeReview.capacity }}
+          </div>
+          <div style="font-size:12.5px;color:var(--ink-tertiary);margin-top:2px">{{ activeReview.reqText }}</div>
+        </div>
+      </div>
+
+      <p style="margin:0 0 18px;color:var(--ink-secondary)">{{ activeReview.intro }}</p>
+
+      <div style="display:grid;gap:10px">
+        <form method="post" action="/review/{{ activeReview.id }}/approve">
+          <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+          <button type="submit" class="btn-solid" style="background:var(--green-ink);color:#fff">
+            {{ icon("check") }} <span>{{ ui.approveBtn }}</span>
+          </button>
+        </form>
+
+        <form method="post" action="/review/{{ activeReview.id }}/return" style="display:flex;gap:8px">
+          <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+          <label for="ret-reason" class="sr-only">{{ ui.returnBtn }}</label>
+          <input id="ret-reason" name="reason" required minlength="10" class="text-input" placeholder="{{ lang == 'zh' ? '退回修改意见' : 'Revision feedback' }}" />
+          <button type="submit" class="btn-outline" style="color:var(--red-ink);flex-shrink:0">{{ ui.returnBtn }}</button>
+        </form>
+      </div>
+    </article>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

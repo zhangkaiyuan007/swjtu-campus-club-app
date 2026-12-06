@@ -1,0 +1,40 @@
+{% extends "base.peb" %}
+{% block title %}{{ ui.ssoTitle }} · swjtu.club{% endblock %}
+
+{% block main %}
+<section class="login-shell" aria-labelledby="sso-heading">
+  <div style="margin-bottom:18px">
+    <span class="micro-tag neutral">{{ ui.ssoBadge }}</span>
+    <h1 id="sso-heading" style="margin:10px 0 0;font-size:21px;font-weight:650">{{ ui.ssoTitle }}</h1>
+  </div>
+
+  {% if loginError %}
+  <div class="notice-bar" role="alert" style="margin-bottom:14px;background:var(--red-bg);color:var(--red-ink)">
+    {{ icon("alert") }} <span>{{ ui.authError }}</span>
+  </div>
+  {% endif %}
+
+  <form method="post" action="/login" style="display:grid;gap:14px">
+    <input type="hidden" name="returnTo" value="{{ returnTo }}" />
+    <div>
+      <label for="uid-input" class="field-label">{{ ui.userIdLabel }}</label>
+      <input id="uid-input" name="userId" type="text" required autocomplete="username" class="text-input" value="2024116952" />
+    </div>
+    <div>
+      <label for="pwd-input" class="field-label">{{ ui.passwordLabel }}</label>
+      <input id="pwd-input" name="password" type="password" required autocomplete="current-password" class="text-input" value="swjtu123" />
+    </div>
+    <button type="submit" class="btn-solid" style="background:var(--ink);color:var(--bg)">
+      {{ ui.signInBtn }}
+    </button>
+  </form>
+
+  {% if devMode %}
+  <div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--hairline);font-size:12px;color:var(--ink-secondary)" class="mono">
+    <div>2024116952 / swjtu123 · Student</div>
+    <div>2023110418 / swjtu123 · Officer</div>
+    <div>T-00891 / swjtu123 · Teacher</div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends "base.peb" %}
+{% block title %}{{ ui.navEvents }} · swjtu.club{% endblock %}
+
+{% block main %}
+<h1 class="sr-only">{{ ui.navEvents }}</h1>
+
+<div class="toolbar-row">
+  <div class="segmented-pills" role="group" aria-label="Categories">
+    <a href="/?cat=ALL&zone={{ selectedZone }}&open={{ openOnly ? '1' : '0' }}" class="seg-pill {{ selectedCat == 'ALL' ? 'active' : '' }}">{{ ui.catAll }}</a>
+    <a href="/?cat=TECH&zone={{ selectedZone }}&open={{ openOnly ? '1' : '0' }}" class="seg-pill {{ selectedCat == 'TECH' ? 'active' : '' }}">{{ ui.catTech }}</a>
+    <a href="/?cat=ARTS&zone={{ selectedZone }}&open={{ openOnly ? '1' : '0' }}" class="seg-pill {{ selectedCat == 'ARTS' ? 'active' : '' }}">{{ ui.catArts }}</a>
+    <a href="/?cat=SPORTS&zone={{ selectedZone }}&open={{ openOnly ? '1' : '0' }}" class="seg-pill {{ selectedCat == 'SPORTS' ? 'active' : '' }}">{{ ui.catSports }}</a>
+    <a href="/?cat={{ selectedCat }}&zone={{ selectedZone }}&open={{ openOnly ? '0' : '1' }}" class="seg-pill {{ openOnly ? 'active' : '' }}">{{ ui.openOnly }}</a>
+  </div>
+
+  <form method="get" action="/" class="search-box">
+    <input type="hidden" name="cat" value="{{ selectedCat }}" />
+    <input type="hidden" name="zone" value="{{ selectedZone }}" />
+    {% if openOnly %}<input type="hidden" name="open" value="1" />{% endif %}
+    {{ icon("search") }}
+    <label for="q-input" class="sr-only">{{ ui.searchPh }}</label>
+    <input id="q-input" name="q" type="search" class="search-field" placeholder="{{ ui.searchPh }}" value="{{ searchQuery }}" />
+  </form>
+</div>
+
+{% if expandMap %}
+<section class="radar-widget" style="margin-bottom:24px" aria-label="{{ ui.campusMap }}">
+  <div class="radar-bar" style="height:44px;padding:0 16px">
+    <span style="display:inline-flex;align-items:center;gap:6px">{{ icon("map") }} {{ ui.campusMap }}</span>
+    <div style="display:flex;gap:12px">
+      <a href="/?cat={{ selectedCat }}&map=full">{{ ui.resetMap }}</a>
+      <a href="/?cat={{ selectedCat }}&zone={{ selectedZone }}">{{ icon("close") }}</a>
+    </div>
+  </div>
+  <div class="map3d-stage fullscreen-stage" id="map3d-mount" style="margin-bottom:0;border-radius:0">
+    <div class="webgl-canvas-host"></div>
+    <div class="webgl-labels-host"></div>
+  </div>
+</section>
+{% endif %}
+
+<div class="luma-layout">
+  <div>
+    {% if activeLandmark is defined %}
+    <div class="venue-filter-chipbar">
+      <div style="display:flex;align-items:center;gap:11px">
+        <img class="venue-thumb-mini" src="{{ activeLandmark.photo }}" alt="{{ activeLandmarkName }}" />
+        <div>
+          <div style="font-weight:650;font-size:14px">{{ activeLandmarkName }}</div>
+          <div style="font-size:12px;color:var(--ink-secondary)">{{ totalMatching }} {{ ui.eventsUnit }}</div>
+        </div>
+      </div>
+      <a href="/?cat={{ selectedCat }}" class="util-btn">{{ icon("close") }} <span>{{ ui.allVenues }}</span></a>
+    </div>
+    {% endif %}
+
+    {% if groups is empty %}
+    <div class="panel-card" style="text-align:center;padding:36px 20px;color:var(--ink-secondary)">
+      —
+    </div>
+    {% else %}
+      {% for grp in groups %}
+      <div class="luma-day-row">
+        <div class="luma-date-col">
+          <div class="luma-date-primary">{{ grp.dateLabel }}</div>
+          <div class="luma-date-sub">{{ grp.weekdayLabel }}</div>
+        </div>
+        <div class="luma-spine"><span class="luma-spine-dot"></span></div>
+        <div class="luma-cards-col">
+          {% for item in grp.items %}
+          <article class="luma-card" data-zone="{{ item.zoneId }}">
+            <div>
+              <div class="luma-card-time">
+                <span>{{ item.startHhMm }}</span>
+                {% if item.myStatus == 'REGISTERED' %}
+                  <span class="micro-tag going">{{ icon("check") }} {{ ui.goingBadge }}</span>
+                {% elseif item.myStatus == 'WAITLISTED' %}
+                  <span class="micro-tag waitlist">{{ ui.waitlistBadge }}{{ item.myWaitlistPos }}</span>
+                {% elseif item.derivedStatus == 'CANCELLED' %}
+                  <span class="micro-tag full">{{ ui.cancelledBadge }}</span>
+                {% elseif item.derivedStatus == 'CLOSED' %}
+                  <span class="micro-tag neutral">{{ ui.closedBadge }}</span>
+                {% elseif item.derivedStatus == 'FULL' %}
+                  <span class="micro-tag full">{{ ui.fullWaitlist }}</span>
+                {% else %}
+                  <span class="micro-tag neutral">
+                    {% if lang == 'zh' %}{{ ui.spotsLeft }} {{ item.spotsLeft }}{% else %}{{ item.spotsLeft }} {{ ui.spotsLeft }}{% endif %}
+                  </span>
+                {% endif %}
+                {% if item.hasConflict %}
+                  <span class="micro-tag overlap">{{ ui.overlapBadge }}</span>
+                {% endif %}
+              </div>
+
+              <h2 class="luma-card-title">
+                <a href="/activities/{{ item.id }}">{{ item.title }}</a>
+              </h2>
+
+              <div class="luma-meta-line">
+                <span class="host-dot" style="background:{{ item.clubColor }}">{{ item.clubCode2 }}</span>
+                <span>{{ item.clubName }}</span>
+              </div>
+              <div class="luma-meta-line">
+                {{ icon("mapPin") }}
+                <span>{{ item.location }}</span>
+              </div>
+            </div>
+            <a href="/activities/{{ item.id }}" tabindex="-1" aria-hidden="true">
+              <img class="luma-cover" src="{{ item.coverPath }}" alt="{{ item.title }}" loading="lazy" />
+            </a>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <aside class="luma-side-rail">
+    {% if not expandMap %}
+    <div class="radar-widget">
+      <div class="radar-bar">
+        <span style="display:inline-flex;align-items:center;gap:6px">{{ icon("map") }} {{ ui.campusMap }}</span>
+        <div style="display:flex;gap:10px">
+          <a href="/?cat={{ selectedCat }}">{{ ui.resetMap }}</a>
+          <a href="/?cat={{ selectedCat }}&zone={{ selectedZone }}&map=full" style="color:var(--ink)">{{ ui.expandMap }}</a>
+        </div>
+      </div>
+      <div class="map3d-stage" id="map3d-mount">
+        <div class="webgl-canvas-host"></div>
+        <div class="webgl-labels-host"></div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="rail-panel">
+      <div class="rail-heading">
+        <span>{{ ui.recruitingHeading }}</span>
+        <a href="/clubs?recruiting=1" aria-label="{{ ui.navClubs }}">{{ icon("arrowUpRight") }}</a>
+      </div>
+      {% for c in recruitingClubs %}
+      <div style="padding:10px 0;border-top:1px solid var(--hairline)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <a href="/clubs?q={{ c.code }}" style="display:flex;align-items:center;gap:8px">
+            <span class="host-dot" style="width:19px;height:19px;background:{{ c.colorHex }}">{{ c.code2 }}</span>
+            <span style="font-weight:600;font-size:13px">{{ c.name }}</span>
+          </a>
+          <span class="micro-tag going">{{ ui.recruitingBadge }}</span>
+        </div>
+        <div style="font-size:12px;color:var(--ink-secondary);margin:3px 0 0 27px">{{ c.recruitNote }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/assets/vendor/three.min.js"></script>
+<script src="/js/campus3d.js"></script>
+<script>
+(function() {
+  var mountEl = document.getElementById("map3d-mount");
+  if (!mountEl || !window.Campus3D) return;
+  var landmarks = {{ landmarksJson | raw }};
+  var counts = {};
+  landmarks.forEach(function(l) { counts[l.id] = l.count; });
+  var curZone = "{{ selectedZone }}";
+  var curCat = "{{ selectedCat }}";
+  window.Campus3D.mount(mountEl, landmarks, curZone, counts, "{{ lang }}", function(zId) {
+    var next = (zId === curZone) ? "all" : zId;
+    window.location.href = "/?cat=" + encodeURIComponent(curCat) + "&zone=" + encodeURIComponent(next);
+  });
+  document.querySelectorAll(".luma-card[data-zone]").forEach(function(card) {
+    card.addEventListener("mouseenter", function() {
+      window.Campus3D.previewZone(card.getAttribute("data-zone"));
+    });
+    card.addEventListener("mouseleave", function() {
+      window.Campus3D.previewZone(null);
+    });
+  });
+})();
+</script>
+{% endblock %}

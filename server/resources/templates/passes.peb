@@ -1,0 +1,86 @@
+{% extends "base.peb" %}
+{% block title %}{{ ui.navPasses }} · swjtu.club{% endblock %}
+
+{% block main %}
+<h1 class="section-heading">{{ ui.navPasses }}</h1>
+
+{% if passes is empty %}
+<div class="panel-card" style="color:var(--ink-secondary)">—</div>
+{% else %}
+<div class="pass-grid">
+  {% for p in passes %}
+  <article class="ticket-card">
+    <div class="ticket-top">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <span class="host-dot" style="background:{{ p.clubColor }}">{{ p.clubCode2 }}</span>
+          <span style="font-size:12.5px;color:var(--ink-secondary)">{{ p.clubName }}</span>
+          <span class="micro-tag {{ p.status == 'REGISTERED' ? 'going' : 'waitlist' }}">
+            {{ p.status == 'REGISTERED' ? ui.goingBadge : p.status }}
+          </span>
+        </div>
+        <h2 style="margin:0 0 6px;font-size:17px;font-weight:650">
+          <a href="/activities/{{ p.activityId }}">{{ p.title }}</a>
+        </h2>
+        <div style="font-size:13px;color:var(--ink-secondary)">{{ p.dateLabel }} · {{ p.startHhMm }} – {{ p.endHhMm }}</div>
+        <div style="font-size:13px;color:var(--ink-secondary)">{{ p.location }}</div>
+        <div class="mono" style="margin-top:8px;font-size:12px;font-weight:600">{{ p.refCode }}</div>
+      </div>
+      <div class="ticket-qr">
+        <img src="/qr/{{ p.shortCode }}.svg" alt="QR {{ p.refCode }}" />
+      </div>
+    </div>
+
+    <div class="ticket-perforation"></div>
+
+    <div class="ticket-bottom">
+      {% if p.prevLocation is not empty %}
+      <div class="notice-bar">{{ icon("mapPin") }} <span>{{ ui.movedFrom }}{{ p.prevLocation }}</span></div>
+      {% endif %}
+
+      {% if p.status == 'REGISTERED' %}
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:4px">
+          <span style="color:var(--ink-secondary);margin-right:4px">{{ icon("clock") }}</span>
+          <form method="post" action="/passes/{{ p.regId }}/reminders" style="display:inline">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+            <input type="hidden" name="toggleOffset" value="1d" />
+            <button type="submit" class="seg-pill {{ p.has1d ? 'active' : '' }}" style="min-height:28px;font-size:11.5px;padding:0 8px">1d</button>
+          </form>
+          <form method="post" action="/passes/{{ p.regId }}/reminders" style="display:inline">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+            <input type="hidden" name="toggleOffset" value="3h" />
+            <button type="submit" class="seg-pill {{ p.has3h ? 'active' : '' }}" style="min-height:28px;font-size:11.5px;padding:0 8px">3h</button>
+          </form>
+          <form method="post" action="/passes/{{ p.regId }}/reminders" style="display:inline">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+            <input type="hidden" name="toggleOffset" value="1h" />
+            <button type="submit" class="seg-pill {{ p.has1h ? 'active' : '' }}" style="min-height:28px;font-size:11.5px;padding:0 8px">1h</button>
+          </form>
+          <form method="post" action="/passes/{{ p.regId }}/reminders" style="display:inline">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+            <input type="hidden" name="toggleOffset" value="30m" />
+            <button type="submit" class="seg-pill {{ p.has30m ? 'active' : '' }}" style="min-height:28px;font-size:11.5px;padding:0 8px">30m</button>
+          </form>
+        </div>
+
+        <div style="display:flex;gap:6px">
+          <a href="/passes/{{ p.regId }}/calendar.ics" class="btn-outline">{{ icon("calendar") }} <span>{{ ui.addCalendar }}</span></a>
+          <form method="post" action="/passes/{{ p.regId }}/cancel" style="display:inline">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+            <button type="submit" class="btn-outline" style="color:var(--red-ink)">{{ ui.cancelReg }}</button>
+          </form>
+        </div>
+      </div>
+      {% elseif p.status == 'WAITLISTED' %}
+      <form method="post" action="/passes/{{ p.regId }}/cancel">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+        <button type="submit" class="btn-outline" style="color:var(--red-ink)">{{ ui.cancelReg }}</button>
+      </form>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

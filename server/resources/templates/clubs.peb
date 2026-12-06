@@ -1,0 +1,78 @@
+{% extends "base.peb" %}
+{% block title %}{{ ui.navClubs }} · swjtu.club{% endblock %}
+
+{% block main %}
+<div class="toolbar-row">
+  <div style="display:flex;align-items:center;gap:12px">
+    <h1 class="section-heading" style="margin:0">{{ ui.navClubs }}</h1>
+    <span class="nav-badge">{{ totalClubs }}</span>
+    <a href="/clubs?recruiting={{ recruitingOnly ? '0' : '1' }}" class="seg-pill {{ recruitingOnly ? 'active' : '' }}">{{ ui.recruitingBadge }}</a>
+  </div>
+  <form method="get" action="/clubs" class="search-box">
+    {{ icon("search") }}
+    <label for="club-q" class="sr-only">{{ ui.searchPh }}</label>
+    <input id="club-q" name="q" type="search" class="search-field" placeholder="{{ ui.searchPh }}" value="{{ searchQuery }}" />
+  </form>
+</div>
+
+<div class="luma-layout" style="grid-template-columns:1.1fr 1fr">
+  <div>
+    {% if managedClubs is not empty %}
+    <form method="post" action="/clubs/news" class="panel-card" style="display:grid;gap:10px;margin-bottom:16px">
+      <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:14px">{{ ui.postNews }}</strong>
+        <label style="font-size:12.5px;display:inline-flex;align-items:center;gap:5px">
+          <input type="checkbox" name="isRecruitment" checked /> {{ ui.recruitingBadge }}
+        </label>
+      </div>
+      <label for="news-club" class="sr-only">Club</label>
+      <select id="news-club" name="clubId" class="text-input">
+        {% for mc in managedClubs %}
+        <option value="{{ mc.id }}">{{ mc.name }}</option>
+        {% endfor %}
+      </select>
+      <label for="news-title" class="sr-only">Title</label>
+      <input id="news-title" name="title" required maxlength="80" class="text-input" placeholder="{{ lang == 'zh' ? '标题' : 'Title' }}" />
+      <label for="news-body" class="sr-only">Body</label>
+      <textarea id="news-body" name="body" rows="2" required maxlength="5000" class="text-input" placeholder="{{ lang == 'zh' ? '公告或招新内容' : 'Announcement' }}"></textarea>
+      <button type="submit" class="btn-solid" style="background:var(--ink);color:var(--bg)">{{ ui.postNews }}</button>
+    </form>
+    {% endif %}
+
+    {% for n in newsList %}
+    <article class="panel-card">
+      <div class="mono" style="font-size:11.5px;color:var(--ink-tertiary);margin-bottom:4px">
+        {{ n.dateShort }} · {{ n.clubName }}
+        {% if n.isRecruitment %}<span class="micro-tag going" style="margin-left:6px">{{ ui.recruitingBadge }}</span>{% endif %}
+      </div>
+      <h2 style="margin:0 0 6px;font-size:16px;font-weight:650">{{ n.title }}</h2>
+      <p style="margin:0 0 12px;color:var(--ink-secondary);font-size:13.5px">{{ n.body }}</p>
+      {% if n.linkedActivityId is not empty %}
+      <a href="/activities/{{ n.linkedActivityId }}" class="btn-outline">
+        <span>{{ n.linkedActivityTitle }}</span> {{ icon("arrowUpRight") }}
+      </a>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+
+  <div>
+    {% for c in clubs %}
+    <article class="panel-card club-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="host-dot" style="width:28px;height:28px;font-size:10px;background:{{ c.colorHex }}">{{ c.code }}</span>
+          <div>
+            <div style="font-weight:650;font-size:14.5px">{{ c.name }}</div>
+            <div style="font-size:12px;color:var(--ink-tertiary)">{{ c.advisorUnit }} · {{ c.membersCount }}</div>
+          </div>
+        </div>
+        <span class="micro-tag {{ c.recruiting ? 'going' : 'neutral' }}">{{ c.rankTag }}</span>
+      </div>
+      <p style="margin:8px 0 0;color:var(--ink-secondary);font-size:13px">{{ c.desc }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

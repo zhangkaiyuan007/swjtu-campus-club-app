@@ -1,0 +1,7 @@
+# SWJTU Campus Club Activity Release & Registration App
+# Multi-module Hexagonal Architecture (COMP2850 Full-Course Callback)
+
+modules:
+  - ./database
+  - ./domain
+  - ./server

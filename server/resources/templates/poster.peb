@@ -1,0 +1,25 @@
+{% extends "base.peb" %}
+{% block title %}{{ title }} · Poster{% endblock %}
+
+{% block main %}
+<div class="no-print" style="max-width:560px;margin:0 auto 14px;display:flex;justify-content:space-between">
+  <a href="/activities/{{ act.id }}" class="btn-outline">{{ icon("close") }}</a>
+  <button type="button" class="btn-outline" onclick="window.print()">Print / PDF</button>
+</div>
+
+<article style="max-width:560px;margin:0 auto;background:#fff;color:#131517;padding:32px;border-radius:16px;border:1px solid var(--hairline-strong)">
+  <img src="{{ act.coverPath }}" alt="{{ title }}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-bottom:20px" />
+  <div style="font-size:12.5px;font-weight:650;color:#535B62">{{ clubName }}</div>
+  <h1 style="margin:6px 0 14px;font-size:26px;line-height:1.25">{{ title }}</h1>
+  <div style="font-size:14px;color:#535B62;margin-bottom:4px">{{ dateLabel }} · {{ act.startHhMm }} – {{ act.endHhMm }}</div>
+  <div style="font-size:14px;color:#535B62;margin-bottom:22px">{{ location }}</div>
+
+  <div style="padding-top:20px;border-top:1.5px dashed rgba(19,21,23,0.2);display:flex;align-items:center;gap:20px">
+    <img src="/qr/{{ act.shortCode }}.svg" alt="QR {{ act.shortCode }}" style="width:132px;height:132px;display:block" />
+    <div>
+      <div class="mono" style="font-size:16px;font-weight:700;margin-bottom:4px">{{ act.shortCode }}</div>
+      <div class="mono" style="font-size:12px;color:#535B62;word-break:break-all">{{ qrLink }}</div>
+    </div>
+  </div>
+</article>
+{% endblock %}

@@ -1,0 +1,27 @@
+# Web Delivery Module (Ktor 3 + Pebble + Progressive Enhancement + 3D Campus Radar)
+
+product: jvm/app
+
+settings:
+  jvm:
+    mainClass: clubapp.server.ApplicationKt
+  ktor: enabled
+
+dependencies:
+  - ../domain
+  - ../database
+  - $ktor.server.core
+  - $ktor.server.netty
+  - $ktor.server.pebble
+  - $ktor.server.sessions
+  - $ktor.server.statusPages
+  - $ktor.server.config.yaml: runtime-only
+  - $libs.h2: runtime-only
+  - $libs.logback.classic: runtime-only
+
+test-dependencies:
+  - $ktor.server.testHost
+  - $libs.jsoup
+  - $libs.kotest.assertions.core
+  - $libs.kotest.framework
+  - $libs.kotest.runner: runtime-only

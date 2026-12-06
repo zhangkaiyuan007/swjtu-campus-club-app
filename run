@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+if [ -z "${JAVA_HOME:-}" ] && [ -d "$HOME/.local/opt/jdk-21" ]; then
+  export JAVA_HOME="$HOME/.local/opt/jdk-21"
+fi
+exec "$(dirname "$0")/kotlin" run -m server --jvm-args="--enable-native-access=ALL-UNNAMED" "$@"

@@ -1,0 +1,146 @@
+{% import "partials/icons.peb" %}
+<!doctype html>
+<html lang="{{ lang == 'en' ? 'en' : 'zh-CN' }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F6F7F8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="swjtu.club" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <title>{% block title %}swjtu.club{% endblock %}</title>
+  <link rel="stylesheet" href="/css/app.css" />
+  {% block headExtra %}{% endblock %}
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-cluster">
+        <a href="/" class="brand-logo">
+          <span class="brand-glyph">{{ icon("compass") }}</span>
+          <span>swjtu.club</span>
+        </a>
+
+        {% if currentUser is defined %}
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/" class="nav-item {{ activeNav == 'events' ? 'active' : '' }}">
+            {{ icon("compass") }} <span>{{ ui.navEvents }}</span>
+          </a>
+          <a href="/clubs" class="nav-item {{ activeNav == 'clubs' ? 'active' : '' }}">
+            {{ icon("users") }} <span>{{ ui.navClubs }}</span>
+          </a>
+          <a href="/passes" class="nav-item {{ activeNav == 'passes' ? 'active' : '' }}">
+            {{ icon("ticket") }} <span>{{ ui.navPasses }}</span>
+            {% if myPassCount > 0 %}<span class="nav-badge">{{ myPassCount }}</span>{% endif %}
+          </a>
+          {% if auth.isOfficer or auth.isAdmin %}
+          <a href="/manage" class="nav-item {{ activeNav == 'manage' ? 'active' : '' }}">
+            {{ icon("sliders") }} <span>{{ ui.navManage }}</span>
+          </a>
+          {% endif %}
+          {% if auth.isTeacher or auth.isAdmin %}
+          <a href="/review" class="nav-item {{ activeNav == 'review' ? 'active' : '' }}">
+            {{ icon("inbox") }} <span>{{ ui.navReview }}</span>
+            {% if pendingReviews > 0 %}<span class="nav-badge alert">{{ pendingReviews }}</span>{% endif %}
+          </a>
+          {% endif %}
+        </nav>
+        {% endif %}
+      </div>
+
+      <div class="topbar-right">
+        <span class="clock-readout">{{ clockReadout }}</span>
+
+        <form method="post" action="/locale" style="display:inline">
+          <input type="hidden" name="returnTo" value="{{ currentUri }}" />
+          <button type="submit" class="util-btn">
+            {{ icon("globe") }} <span>{{ lang == 'zh' ? 'EN' : '中文' }}</span>
+          </button>
+        </form>
+
+        {% if currentUser is defined %}
+        <a href="/notifications" class="util-btn" aria-label="{{ ui.notiTitle }}">
+          {{ icon("bell") }}
+          {% if unreadNotis > 0 %}<span class="nav-badge alert">{{ unreadNotis }}</span>{% endif %}
+        </a>
+
+        {% if devMode %}
+        <form method="post" action="/dev/switch" class="role-pill">
+          <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+          <span class="avatar-dot">{{ currentUser.initials }}</span>
+          <label for="dev-user-select" class="sr-only">Account</label>
+          <select id="dev-user-select" name="userId" class="role-select" onchange="this.form.submit()">
+            {% for u in demoUsers %}
+            <option value="{{ u.userId }}" {{ u.userId == currentUser.userId ? 'selected' : '' }}>
+              {{ lang == 'zh' ? u.nameZh : u.nameEn }}
+            </option>
+            {% endfor %}
+          </select>
+        </form>
+        {% else %}
+        <span class="role-pill">
+          <span class="avatar-dot">{{ currentUser.initials }}</span>
+          <span style="font-size:12.5px;font-weight:550;padding-right:4px">{{ lang == 'zh' ? currentUser.nameZh : currentUser.nameEn }}</span>
+        </span>
+        {% endif %}
+
+        <form method="post" action="/logout" style="display:inline">
+          <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+          <button type="submit" class="util-btn">{{ ui.signOutBtn }}</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-wrap">
+    {% if flash is not empty %}
+    <div class="flash-toast" role="status" aria-live="polite">{{ flash }}</div>
+    {% endif %}
+    {% block main %}{% endblock %}
+  </main>
+
+  {% if currentUser is defined %}
+  <nav class="mobile-tabbar" aria-label="Mobile Navigation">
+    <a href="/" class="mob-tab {{ activeNav == 'events' ? 'active' : '' }}">
+      {{ icon("compass") }}
+      <span>{{ ui.navEvents }}</span>
+    </a>
+    <a href="/clubs" class="mob-tab {{ activeNav == 'clubs' ? 'active' : '' }}">
+      {{ icon("users") }}
+      <span>{{ ui.navClubs }}</span>
+    </a>
+    <a href="/passes" class="mob-tab {{ activeNav == 'passes' ? 'active' : '' }}">
+      {{ icon("ticket") }}
+      <span>{{ ui.navPasses }}{% if myPassCount > 0 %} · {{ myPassCount }}{% endif %}</span>
+    </a>
+    {% if auth.isOfficer or auth.isAdmin %}
+    <a href="/manage" class="mob-tab {{ activeNav == 'manage' ? 'active' : '' }}">
+      {{ icon("sliders") }}
+      <span>{{ ui.navManage }}</span>
+    </a>
+    {% endif %}
+    {% if auth.isTeacher or auth.isAdmin %}
+    <a href="/review" class="mob-tab {{ activeNav == 'review' ? 'active' : '' }}">
+      {{ icon("inbox") }}
+      <span>{{ ui.navReview }}{% if pendingReviews > 0 %} · {{ pendingReviews }}{% endif %}</span>
+    </a>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  {% block scripts %}{% endblock %}
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function() {
+        navigator.serviceWorker.register("/sw.js").catch(function() {});
+      });
+    }
+  </script>
+</body>
+</html>

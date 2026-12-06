@@ -1,0 +1,136 @@
+{% extends "base.peb" %}
+{% block title %}{{ ui.navManage }} · swjtu.club{% endblock %}
+
+{% block main %}
+<h1 class="section-heading">{{ ui.navManage }}</h1>
+
+<div class="luma-layout" style="grid-template-columns:1.38fr 1fr">
+  <div>
+    {% for a in managedActivities %}
+    <article class="panel-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px">
+        <div style="display:flex;gap:12px;align-items:center">
+          <img src="{{ a.coverPath }}" alt="{{ a.title }}" style="width:48px;height:48px;border-radius:8px;object-fit:cover" />
+          <div>
+            <div style="font-weight:650;font-size:15px">
+              <a href="/activities/{{ a.id }}">{{ a.title }}</a>
+            </div>
+            <div style="font-size:12.5px;color:var(--ink-secondary)">{{ a.dateLabel }} · {{ a.location }}</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div class="mono" style="font-size:14.5px;font-weight:650">{{ a.confirmedCount }} / {{ a.capacity }}</div>
+          <div style="font-size:11.5px;color:var(--ink-tertiary)">
+            {% if a.waitlistedCount > 0 %}+{{ a.waitlistedCount }} waitlist{% else %}{{ a.storedState }}{% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% if a.returnReason is not empty %}
+      <div class="notice-bar" style="margin-top:10px">{{ a.returnReason }}</div>
+      {% endif %}
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--hairline);align-items:center">
+        {% if a.storedState == 'DRAFT' or a.storedState == 'RETURNED' %}
+        <form method="post" action="/manage/activities/{{ a.id }}/submit" style="display:inline">
+          <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+          <button type="submit" class="btn-outline">{{ ui.submitDraft }}</button>
+        </form>
+        {% endif %}
+
+        {% if a.storedState == 'PUBLISHED' %}
+        <form method="post" action="/manage/activities/{{ a.id }}/capacity" style="display:inline">
+          <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+          <input type="hidden" name="delta" value="2" />
+          <button type="submit" class="btn-outline">{{ icon("plus") }} <span>{{ ui.bumpCap }}</span></button>
+        </form>
+
+        <form method="post" action="/manage/activities/{{ a.id }}/deadline" style="display:inline">
+          <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+          <button type="submit" class="btn-outline">{{ ui.extend48h }}</button>
+        </form>
+
+        <form method="post" action="/manage/activities/{{ a.id }}/venue" style="display:inline-flex;gap:4px">
+          <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+          <label for="loc-{{ a.id }}" class="sr-only">{{ ui.changeVenue }}</label>
+          <input id="loc-{{ a.id }}" name="newLocation" required class="search-field" style="width:140px;padding-left:10px" placeholder="{{ ui.changeVenue }}" />
+          <button type="submit" class="btn-outline">{{ ui.changeVenue }}</button>
+        </form>
+
+        <a href="/activities/{{ a.id }}/poster" class="btn-outline">{{ icon("qr") }} <span>{{ ui.posterBtn }}</span></a>
+        <a href="/manage/activities/{{ a.id }}/roster.csv" class="btn-outline">{{ icon("download") }} <span>{{ ui.exportCsv }}</span></a>
+        <a href="/manage?roster={{ a.id }}" class="btn-outline">{{ icon("users") }}</a>
+
+        <form method="post" action="/manage/activities/{{ a.id }}/cancel" style="display:inline-flex;gap:4px">
+          <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+          <input type="hidden" name="reason" value="Organizer cancelled" />
+          <button type="submit" class="btn-outline" style="color:var(--red-ink)">{{ ui.cancelEvent }}</button>
+        </form>
+        {% endif %}
+      </div>
+
+      {% if selectedRosterId is defined and selectedRosterId == a.id %}
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--hairline);max-height:180px;overflow-y:auto;font-size:12.5px">
+        {% for r in rosterList %}
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--hairline)">
+          <span><span class="mono">{{ r.refCode }}</span> · {{ r.studentNameZh }} · {{ r.studentId }}</span>
+          <span class="mono">{{ r.status }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+
+  <aside class="panel-card">
+    <h2 style="margin:0 0 12px;font-size:15px;font-weight:650">{{ ui.newActivity }}</h2>
+    <form method="post" action="/manage/activities" style="display:grid;gap:10px">
+      <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+
+      <label for="m-club" class="sr-only">Society</label>
+      <select id="m-club" name="clubId" class="text-input">
+        {% for c in managedClubs %}
+        <option value="{{ c.id }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="m-title" class="sr-only">Title</label>
+      <input id="m-title" name="title" required maxlength="100" class="text-input" placeholder="{{ lang == 'zh' ? '活动名称' : 'Title' }}" />
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <label for="m-zone" class="sr-only">Building</label>
+        <select id="m-zone" name="zoneId" class="text-input">
+          {% for lm in landmarks %}
+          <option value="{{ lm.id }}">{{ lang == 'zh' ? lm.nameZh : lm.nameEn }}</option>
+          {% endfor %}
+        </select>
+        <label for="m-loc" class="sr-only">Room</label>
+        <input id="m-loc" name="location" required maxlength="120" class="text-input" placeholder="{{ lang == 'zh' ? '具体地点' : 'Venue & Room' }}" />
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <label for="m-cap" class="sr-only">Capacity</label>
+        <input id="m-cap" name="capacity" type="number" min="1" max="5000" value="45" required class="text-input" />
+        <label for="m-vibe" class="sr-only">Theme</label>
+        <select id="m-vibe" name="vibe" class="text-input">
+          {% for v in vibeOptions %}
+          <option value="{{ v.id }}">{{ lang == 'zh' ? v.nameZh : v.nameEn }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <label for="m-req" class="sr-only">Requirements</label>
+      <input id="m-req" name="requirements" required class="text-input" placeholder="{{ lang == 'zh' ? '参与要求' : 'Requirements' }}" value="{{ lang == 'zh' ? '全校学生' : 'All students' }}" />
+
+      <label for="m-intro" class="sr-only">Description</label>
+      <textarea id="m-intro" name="intro" rows="3" required class="text-input" placeholder="{{ lang == 'zh' ? '活动内容简介' : 'Description' }}"></textarea>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button type="submit" name="action" value="draft" class="btn-outline" style="justify-content:center">{{ ui.saveDraft }}</button>
+        <button type="submit" name="action" value="submit" class="btn-solid" style="background:var(--ink);color:var(--bg)">{{ ui.submitDraft }}</button>
+      </div>
+    </form>
+  </aside>
+</div>
+{% endblock %}

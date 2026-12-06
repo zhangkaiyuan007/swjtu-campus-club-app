@@ -1,0 +1,144 @@
+{% extends "base.peb" %}
+{% block title %}{{ item.title }} · swjtu.club{% endblock %}
+
+{% block main %}
+<article class="luma-sheet" style="background:{{ item.vibe.bgHex }};color:{{ item.vibe.inkHex }}">
+  <div class="sheet-ambient" style="background-image:url('{{ item.coverPath }}')"></div>
+
+  <div class="sheet-topbar">
+    <a href="/activities/{{ item.id }}/poster" class="util-btn" style="background:transparent;color:{{ item.vibe.inkHex }}">
+      {{ icon("qr") }} <span>{{ ui.posterBtn }}</span>
+    </a>
+    <a href="/" class="util-btn" style="background:transparent;color:{{ item.vibe.inkHex }}" aria-label="Back">
+      {{ icon("close") }}
+    </a>
+  </div>
+
+  <div class="sheet-grid">
+    <div>
+      <img class="sheet-cover" src="{{ item.coverPath }}" alt="{{ item.title }}" />
+      <div class="hosted-block">
+        <div style="display:flex;align-items:center;gap:8px;font-weight:600">
+          <span class="host-dot" style="width:22px;height:22px;background:{{ item.clubColor }}">{{ item.clubCode2 }}</span>
+          <span>{{ item.clubName }}</span>
+        </div>
+        <div style="margin-top:12px;font-size:12.5px;color:{{ item.vibe.mutedHex }}">{{ item.confirmedCount }} {{ ui.goingCount }}</div>
+        <div class="avatar-stack">
+          <span style="background:#1849A9">LX</span>
+          <span style="background:#7C2D12">CY</span>
+          <span style="background:#0F766E">ZR</span>
+          <span style="background:#475569">+{{ item.confirmedCount > 3 ? item.confirmedCount - 3 : 0 }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h1 style="margin:0 0 18px;font-size:26px;font-weight:650;letter-spacing:-0.025em;line-height:1.24">
+        {{ item.title }}
+      </h1>
+
+      <div class="luma-info-row">
+        <div class="cal-leaf-box">
+          <div class="cal-leaf-month">{{ item.monthShort }}</div>
+          <div class="cal-leaf-day">{{ item.dayNum }}</div>
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:14px">{{ item.dateLabel }} · {{ item.weekdayLabel }}</div>
+          <div style="font-size:13px;color:{{ item.vibe.mutedHex }}">{{ item.startHhMm }} – {{ item.endHhMm }}</div>
+        </div>
+      </div>
+
+      <a href="/?zone={{ item.zoneId }}" class="luma-info-row">
+        <div class="icon-square-box">{{ icon("mapPin") }}</div>
+        <div>
+          <div style="font-weight:600;font-size:14px;display:flex;align-items:center;gap:5px">
+            <span>{{ item.location }}</span> {{ icon("arrowUpRight") }}
+          </div>
+          <div style="font-size:12.5px;color:{{ item.vibe.mutedHex }}">{{ item.reqText }}</div>
+        </div>
+      </a>
+
+      {% if item.prevLocation is not empty %}
+      <div class="notice-bar" style="margin-top:12px">
+        {{ icon("mapPin") }} <span>{{ ui.movedFrom }}{{ item.prevLocation }}</span>
+      </div>
+      {% endif %}
+
+      {% if item.hasConflict %}
+      <div class="notice-bar" style="margin-top:12px">
+        {{ icon("alert") }} <span>{{ ui.overlapNotice }}{{ item.conflictTitle }}</span>
+      </div>
+      {% endif %}
+
+      <div class="luma-reg-card" style="background:{{ item.vibe.surfaceHex }}">
+        <div class="luma-reg-head">
+          <span>{{ lang == 'zh' ? currentUser.nameZh : currentUser.nameEn }} · <span class="mono">{{ currentUser.userId }}</span></span>
+          <span>
+            {% if not item.eligible %}
+              <span style="color:#DC2626">{{ item.ineligReason }}</span>
+            {% elseif item.derivedStatus == 'CANCELLED' %}
+              {{ ui.cancelledBadge }}
+            {% elseif item.derivedStatus == 'CLOSED' %}
+              {{ ui.closedBadge }}
+            {% elseif item.spotsLeft > 0 %}
+              {% if lang == 'zh' %}{{ ui.spotsLeft }} {{ item.spotsLeft }}{% else %}{{ item.spotsLeft }} {{ ui.spotsLeft }}{% endif %}
+            {% else %}
+              {{ ui.fullWaitlist }}
+            {% endif %}
+          </span>
+        </div>
+
+        <div class="luma-reg-body">
+          {% if item.myStatus == 'REGISTERED' %}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <span style="font-weight:650;display:inline-flex;align-items:center;gap:6px">
+                {{ icon("check") }} {{ ui.goingBadge }} · <span class="mono">{{ item.myRefCode }}</span>
+              </span>
+              <a href="/passes" class="btn-outline">{{ icon("ticket") }} {{ ui.viewPass }}</a>
+            </div>
+          {% elseif item.myStatus == 'WAITLISTED' %}
+            <span style="font-weight:650">{{ ui.waitlistBadge }}{{ item.myWaitlistPos }} · <span class="mono">{{ item.myRefCode }}</span></span>
+          {% elseif item.derivedStatus == 'OPEN' and item.eligible %}
+            <form method="post" action="{{ qrMode ? '/r/' ~ item.shortCode ~ '/confirm' : '/activities/' ~ item.id ~ '/register' }}">
+              <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+              <button type="submit" class="btn-solid" style="background:{{ item.vibe.accentHex }};color:{{ item.vibe.btnTextHex }}">
+                {{ ui.registerNow }}
+              </button>
+            </form>
+          {% elseif item.derivedStatus == 'FULL' and item.eligible %}
+            <form method="post" action="{{ qrMode ? '/r/' ~ item.shortCode ~ '/confirm' : '/activities/' ~ item.id ~ '/register' }}">
+              <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+              <button type="submit" class="btn-solid" style="background:{{ item.vibe.accentHex }};color:{{ item.vibe.btnTextHex }}">
+                {{ ui.joinWaitlist }}
+              </button>
+            </form>
+          {% else %}
+            <div style="font-size:13px;color:{{ item.vibe.mutedHex }}">
+              {{ not item.eligible ? item.ineligReason : ui.closedBadge }}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <p style="margin:0;font-size:14px;line-height:1.65">{{ item.intro }}</p>
+
+      {% if canManageThis %}
+      <div style="margin-top:18px;padding-top:12px;border-top:1px solid rgba(128,128,128,0.18)">
+        <div class="theme-dots">
+          {% for v in vibeOptions %}
+          <form method="post" action="/manage/activities/{{ item.id }}/theme" style="display:inline">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+            <input type="hidden" name="vibe" value="{{ v.id }}" />
+            <button type="submit" class="theme-chip {{ item.vibe.id == v.id ? 'active' : '' }}" style="color:{{ item.vibe.inkHex }}">
+              <span class="swatch-circle" style="background:{{ v.accentHex }}"></span>
+              <span>{{ lang == 'zh' ? v.nameZh : v.nameEn }}</span>
+            </button>
+          </form>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</article>
+{% endblock %}
